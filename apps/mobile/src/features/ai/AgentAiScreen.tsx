@@ -236,6 +236,7 @@ export function AgentAiScreen({
     left?.shared === true && (next == null || next.shared === true)
       ? (left.usedByIds ?? []).flatMap((id) => {
           const other = id === agentId ? undefined : dir.agentById.get(id);
+          // agent-owner: a plan is one person's, never a role's (ADR 0085, addendum of 2026-11-21, item 4)
           return other && other.ownerUserId === agent?.ownerUserId ? [{ id: other.id, name: other.name }] : [];
         })
       : [];
@@ -243,6 +244,7 @@ export function AgentAiScreen({
   // Someone else's plan, a login another agent thinks with or one at its limit: it asks first, in a line under the
   // list (as the web's Quem pensa).
   const [asking, setAsking] = useState<MachineAccount | null>(null);
+  // agent-owner: a plan is one person's, never a role's (ADR 0085, addendum of 2026-11-21, item 4)
   const lentTo = (a: MachineAccount) => !a.mine && a.ownerId !== agent?.ownerUserId;
   // At its limit: the agent would wait there until the plan renews (the web's Quem pensa asks it too).
   const full = (a: MachineAccount) => a.usage != null && planState(a.usage).state === "limited";
@@ -410,6 +412,7 @@ export function AgentAiScreen({
   // A coding plan's key that its endpoint refused: a new key, on that plan's page.
   const refused = signInAgain && current && isPlanId(current.provider) ? current.provider : null;
   // Someone else's plans listed for whoever may use them: whose they are, and that their owner hears it.
+  // agent-owner: a plan is one person's, never a role's (ADR 0085, addendum of 2026-11-21, item 4)
   const lends = view?.canUseOthersPlans === true && accounts.some((a) => !a.mine && a.ownerId !== agent?.ownerUserId);
   const accountNote = signedOut
     ? t(refused ? "aiAccounts.page.keyRefused" : "agentPage.work.brain.accountSignedOut")

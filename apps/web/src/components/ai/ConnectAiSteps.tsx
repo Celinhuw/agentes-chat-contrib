@@ -507,6 +507,7 @@ export function ExistingRows({
   // Someone else's plan, for whoever may use other people's plans: its owner hears it and may take it back.
   const ownerId = dir.agentById.get(agent.id)?.ownerUserId;
   const lends = rows.some(
+    // agent-owner: a plan is one person's, never a role's (ADR 0085, addendum of 2026-11-21, item 4)
     (r) => r.kind === "account" && !r.choice.login.mine && r.choice.login.ownerId !== ownerId && r.act === "use",
   );
   return (

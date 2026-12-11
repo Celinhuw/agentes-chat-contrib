@@ -41,6 +41,7 @@ const KNOWN = {
   "surface.code_gone": "errors.surface.codeGone",
   "surface.digits_wrong": "errors.surface.digitsWrong",
   "surface.digits_needed": "errors.surface.digitsNeeded",
+  "surface.digits_shared": "errors.surface.digitsShared",
   // A new-password link an owner can't make (ADR 0158).
   "password_link.email": "errors.passwordLink.email",
   "password_link.server_owner": "errors.passwordLink.serverOwner",
@@ -272,6 +273,7 @@ const KNOWN = {
   "routine.creator_cannot_post": "errors.routine.creatorCannotPost",
   "routine.take_over_no_access": "errors.routine.takeOverNoAccess",
   "routine.act_take_over": "errors.routine.actTakeOver",
+  "routine.trust_creator_only": "errors.routine.trustCreatorOnly",
   "routine.actions_need_approver": "errors.routine.actionsNeedApprover",
   "routine.editor_only": "errors.routine.editorOnly",
   "routine.widget_fixed": "errors.routine.widgetFixed",
@@ -1177,6 +1179,15 @@ export function signInCodeErrorText(
     return t("auth.code.tries", { count: Math.max(1, Math.ceil((refusal.retryIn ?? 15 * 60) / 60)) });
   if (refusal.code === SIGN_IN_CODE_INVALID || refusal.status === 401) return t("auth.code.invalid");
   return authErrorText(t, refusal);
+}
+
+/**
+ * A code emailed for signing in refused (apps/server auth.ts `emailCodeSignIn`): a wrong, expired or spent code, or too
+ * many codes, in their own words rather than the general "too many tries". Null for any other refusal.
+ */
+export function emailCodeRefusalText(t: TFunction, refusal: { status: number; code?: string | null }): string | null {
+  if (!refusal.code?.startsWith("reauth.code")) return null;
+  return knownErrorText(t, new ApiError(refusal.status, refusal.code, ""));
 }
 
 /**
